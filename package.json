@@ -1,0 +1,28 @@
+{
+  "name": "feishu-bitable-master-detail-plugin",
+  "version": "2.4.1",
+  "private": true,
+  "type": "module",
+  "output": "dist",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@douyinfe/semi-icons": "^2.105.2",
+    "@douyinfe/semi-ui": "^2.105.2",
+    "@lark-base-open/js-sdk": "^1.0.2",
+    "@semi-bot/semi-theme-feishu-dashboard": "^1.0.4",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typescript": "^5.6.3",
+    "vite": "^4.5.5"
+  }
+}
