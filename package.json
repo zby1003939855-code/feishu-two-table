@@ -1,6 +1,6 @@
 {
   "name": "feishu-bitable-master-detail-plugin",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "private": true,
   "type": "module",
   "output": "dist",

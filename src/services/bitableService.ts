@@ -178,9 +178,16 @@ export async function saveFeishuDashboardConfig(
 
 export async function notifyRendered(): Promise<void> {
   try {
-    await (activeDashboardInstance || dashboard).setRendered();
+    await dashboard.setRendered();
   } catch {
     // ignore
+  }
+  if (activeDashboardInstance && activeDashboardInstance !== dashboard) {
+    try {
+      await activeDashboardInstance.setRendered();
+    } catch {
+      // ignore
+    }
   }
 }
 
@@ -499,7 +506,10 @@ export async function detectAndLoadWorkspace(
       console.warn('[detectAndLoadWorkspace] dashboard.getConfig skipped/failed:', e);
     }
 
-    const localSaved = loadSavedConfig() || {};
+    const hasRemote = Boolean(remoteCustomConfig && (remoteCustomConfig.masterTableId || remoteCustomConfig.baseToken));
+    const useLocalFallback =
+      dashState !== DashboardState.Create && !hasRemote && !overrideConfig?.baseToken;
+    const localSaved = useLocalFallback ? loadSavedConfig() || {} : {};
     const saved: Partial<UniversalTwoTableConfig> = {
       ...localSaved,
       ...remoteCustomConfig,
@@ -587,7 +597,17 @@ export async function detectAndLoadWorkspace(
         const tableMetaList = await withTimeout(currentBase.getTableMetaList(), 10000, 'GET_TABLES_TIMEOUT');
         tables = tableMetaList.map((t) => ({ id: t.id, name: t.name }));
       } catch (e: any) {
-        if (!saved.masterTableId) {
+        if (currentBase !== bitable.base) {
+          try {
+            const fallbackMeta = await withTimeout(bitable.base.getTableMetaList(), 10000, 'FALLBACK_TABLES_TIMEOUT');
+            currentBase = bitable.base;
+            activeBaseInstance = bitable.base;
+            tables = fallbackMeta.map((t) => ({ id: t.id, name: t.name }));
+          } catch {
+            // keep original error handling below
+          }
+        }
+        if (tables.length === 0 && !saved.masterTableId) {
           throw new Error(`[getTableMetaList] ${e?.message || String(e)}`);
         }
         console.warn('[detectAndLoadWorkspace] getTableMetaList skipped in View mode:', e);

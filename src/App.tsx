@@ -1039,7 +1039,7 @@ export const App: React.FC = () => {
                 两表关联模板配置
               </Typography.Title>
               <Tag size="small" color="blue">
-                v2.4.1
+                v2.4.2
               </Tag>
             </div>
             <ConfigPanel
